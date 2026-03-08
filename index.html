@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Thicket and the Heart - A Comprehensive Study</title>
+<style>
+  :root {
+    --primary: #2c3e50;
+    --accent: #6a1b2a;
+    --scripture: #2c3e50;
+    --egw: #1a472a;
+    --bg: #faf9f6;
+    --card: #ffffff;
+    --border: #e0dcd4;
+    --hover: #f5f0e8;
+    --shadow: rgba(0,0,0,0.08);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Georgia', 'Times New Roman', serif;
+    background: var(--bg);
+    color: #333;
+    line-height: 1.7;
+  }
+
+  /* Top Navigation */
+  .topbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+    background: var(--primary);
+    color: white;
+    padding: 12px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 2px 8px var(--shadow);
+  }
+  .topbar h1 { font-size: 1.1rem; font-weight: normal; letter-spacing: 1px; }
+  .topbar-controls { display: flex; gap: 12px; align-items: center; }
+  .topbar button {
+    background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.3);
+    color: white; padding: 6px 14px; border-radius: 4px; cursor: pointer;
+    font-size: 0.85rem; font-family: inherit; transition: all 0.2s;
+  }
+  .topbar button:hover { background: rgba(255,255,255,0.25); }
+  .topbar button.active { background: rgba(255,255,255,0.35); border-color: white; }
+
+  /* Layout */
+  .layout {
+    display: flex;
+    margin-top: 52px;
+    min-height: calc(100vh - 52px);
+  }
+
+  /* Sidebar */
+  .sidebar {
+    width: 300px;
+    min-width: 300px;
+    background: var(--card);
+    border-right: 1px solid var(--border);
+    padding: 20px 0;
+    position: fixed;
+    top: 52px;
+    bottom: 0;
+    overflow-y: auto;
+    transition: transform 0.3s;
+    z-index: 100;
+  }
+  .sidebar.hidden { transform: translateX(-300px); }
+  .sidebar h2 {
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: #999;
+    padding: 0 20px 10px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 8px;
+  }
+  .sidebar a {
+    display: block;
+    padding: 10px 20px;
+    color: #555;
+    text-decoration: none;
+    font-size: 0.9rem;
+    line-height: 1.4;
+    border-left: 3px solid transparent;
+    transition: all 0.2s;
+  }
+  .sidebar a:hover { background: var(--hover); color: var(--primary); border-left-color: var(--accent); }
+  .sidebar a.active { background: var(--hover); color: var(--accent); border-left-color: var(--accent); font-weight: bold; }
+
+  /* Main */
+  .main {
+    flex: 1;
+    margin-left: 300px;
+    padding: 40px 60px;
+    max-width: 900px;
+    transition: margin-left 0.3s;
+  }
+  .main.full { margin-left: 0; max-width: 100%; }
+
+  /* Section styles */
+  .section {
+    margin-bottom: 50px;
+    scroll-margin-top: 70px;
+  }
+  .section-header {
+    font-size: 1.6rem;
+    color: var(--primary);
+    margin-bottom: 8px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--accent);
+  }
+  .subsection-header {
+    font-size: 1.2rem;
+    color: var(--primary);
+    margin: 24px 0 12px;
+    padding-left: 8px;
+    border-left: 3px solid var(--accent);
+  }
+  .body-text {
+    margin-bottom: 14px;
+    text-align: justify;
+  }
+
+  /* Scripture block */
+  .scripture-block {
+    background: #f0f3f7;
+    border-left: 4px solid var(--scripture);
+    padding: 14px 20px;
+    margin: 12px 0;
+    border-radius: 0 6px 6px 0;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+  }
+  .scripture-block:hover { background: #e8ecf2; box-shadow: 0 2px 6px var(--shadow); }
+  .scripture-ref {
+    font-weight: bold;
+    color: var(--accent);
+    font-size: 0.9rem;
+    margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .scripture-ref::before { content: "\u{1F4D6}"; font-size: 0.85rem; }
+  .scripture-text {
+    font-style: italic;
+    color: var(--scripture);
+    font-size: 0.95rem;
+    line-height: 1.6;
+  }
+
+  /* EGW block */
+  .egw-block {
+    background: #f0f7f2;
+    border-left: 4px solid var(--egw);
+    padding: 14px 20px;
+    margin: 12px 0;
+    border-radius: 0 6px 6px 0;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .egw-block:hover { background: #e5f2e8; box-shadow: 0 2px 6px var(--shadow); }
+  .egw-text {
+    color: #2a4a32;
+    font-size: 0.95rem;
+    line-height: 1.6;
+  }
+  .egw-ref {
+    font-weight: bold;
+    font-style: italic;
+    color: var(--egw);
+    font-size: 0.85rem;
+    margin-top: 6px;
+  }
+
+  /* Bullet points */
+  .bullet-list { padding-left: 24px; margin: 10px 0; }
+  .bullet-list li {
+    margin-bottom: 8px;
+    font-size: 0.95rem;
+    line-height: 1.5;
+  }
+
+  /* Summary Table */
+  .summary-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-size: 0.9rem;
+  }
+  .summary-table thead { background: var(--primary); color: white; }
+  .summary-table th { padding: 10px 12px; text-align: left; font-weight: normal; letter-spacing: 0.5px; }
+  .summary-table td { padding: 10px 12px; border-bottom: 1px solid var(--border); }
+  .summary-table tbody tr:nth-child(even) { background: #f8f9fa; }
+  .summary-table tbody tr:hover { background: var(--hover); }
+
+  /* Hebrew highlight */
+  .hebrew-box {
+    text-align: center;
+    background: #f8f6f0;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px;
+    margin: 16px 0;
+    font-size: 1rem;
+  }
+  .hebrew-box .label { font-weight: bold; color: var(--primary); }
+
+  /* Collapsible */
+  .collapsible-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    user-select: none;
+  }
+  .collapsible-header .toggle {
+    font-size: 0.8rem;
+    color: #999;
+    transition: transform 0.3s;
+  }
+  .collapsible-header .toggle.open { transform: rotate(90deg); }
+  .collapsible-body {
+    overflow: hidden;
+    max-height: 0;
+    transition: max-height 0.4s ease;
+  }
+  .collapsible-body.open { max-height: 5000px; }
+
+  /* Bookmark indicator */
+  .bookmarked { position: relative; }
+  .bookmarked::after {
+    content: "\u{1F516}";
+    position: absolute;
+    top: 8px; right: 12px;
+    font-size: 0.9rem;
+  }
+
+  /* Search */
+  .search-overlay {
+    display: none;
+    position: fixed; top: 52px; left: 0; right: 0;
+    background: white;
+    padding: 16px 24px;
+    box-shadow: 0 4px 12px var(--shadow);
+    z-index: 500;
+  }
+  .search-overlay.active { display: block; }
+  .search-overlay input {
+    width: 100%;
+    padding: 10px 16px;
+    font-size: 1rem;
+    border: 2px solid var(--border);
+    border-radius: 6px;
+    font-family: inherit;
+    outline: none;
+  }
+  .search-overlay input:focus { border-color: var(--accent); }
+  .search-results {
+    max-height: 300px;
+    overflow-y: auto;
+    margin-top: 8px;
+  }
+  .search-results .result {
+    padding: 8px 12px;
+    cursor: pointer;
+    border-radius: 4px;
+    font-size: 0.9rem;
+  }
+  .search-results .result:hover { background: var(--hover); }
+  .highlight { background: #fff3cd; padding: 1px 3px; border-radius: 2px; }
+
+  /* Progress bar */
+  .progress-bar {
+    position: fixed;
+    top: 52px; left: 0; right: 0;
+    height: 3px;
+    background: var(--border);
+    z-index: 999;
+  }
+  .progress-bar .fill {
+    height: 100%;
+    width: 0%;
+    background: var(--accent);
+    transition: width 0.1s;
+  }
+
+  /* Print */
+  @media print {
+    .topbar, .sidebar, .progress-bar, .search-overlay { display: none !important; }
+    .main { margin-left: 0 !important; padding: 20px !important; max-width: 100% !important; }
+    .scripture-block, .egw-block { break-inside: avoid; }
+  }
+
+  /* Mobile */
+  @media (max-width: 768px) {
+    .sidebar { transform: translateX(-300px); }
+    .sidebar.mobile-open { transform: translateX(0); }
+    .main { margin-left: 0; padding: 24px 20px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <h1>THE THICKET AND THE HEART</h1>
+  <div class="topbar-controls">
+    <button onclick="toggleSearch()" title="Search (Ctrl+F)">Search</button>
+    <button onclick="toggleSidebar()" title="Toggle sidebar">Menu</button>
+    <button onclick="window.print()" title="Print">Print</button>
+  </div>
+</div>
+
+<div class="progress-bar"><div class="fill" id="progressFill"></div></div>
+
+<div class="search-overlay" id="searchOverlay">
+  <input type="text" id="searchInput" placeholder="Search scriptures, topics, references..." oninput="doSearch(this.value)">
+  <div class="search-results" id="searchResults"></div>
+</div>
+
+<div class="layout">
+  <nav class="sidebar" id="sidebar">
+    <h2>Study Guide</h2>
+    <a href="#sec1" data-section="sec1">I. Word Study: Ya'ar</a>
+    <a href="#sec2" data-section="sec2">II. The Heart as a Garden</a>
+    <a href="#sec3" data-section="sec3">III. The Thicket of Sin</a>
+    <a href="#sec4" data-section="sec4">IV. The Ram in the Thicket</a>
+    <a href="#sec5" data-section="sec5">V. The Lion in the Thicket</a>
+    <a href="#sec6" data-section="sec6">VI. God in the Thicket</a>
+    <a href="#sec7" data-section="sec7">VII. The Shepherd in the Thicket</a>
+    <a href="#sec8" data-section="sec8">VIII. Breaking Up Fallow Ground</a>
+    <a href="#sec9" data-section="sec9">IX. Parable of the Sower</a>
+    <a href="#sec10" data-section="sec10">X. The Crown of Thorns</a>
+    <a href="#sec11" data-section="sec11">XI. The Holy Spirit</a>
+    <a href="#sec12" data-section="sec12">XII. From Thicket to Fruitful Field</a>
+    <a href="#sec13" data-section="sec13">XIII. Summary &amp; Application</a>
+  </nav>
+
+  <div class="main" id="mainContent">
+
+    <!-- SECTION I -->
+    <div class="section" id="sec1">
+      <h2 class="section-header">I. Word Study: Ya'ar - The Hebrew Foundation</h2>
+      <div class="hebrew-box">
+        <span class="label">Hebrew:</span> ya'ar &nbsp;&nbsp;
+        <span class="label">Transliteration:</span> ya'ar &nbsp;&nbsp;
+        <span class="label">Pronunciation:</span> yah'-ar
+      </div>
+      <p class="body-text"><strong>Definition:</strong> From an unused root probably meaning to thicken with verdure; a copse of bushes; hence a forest; hence honey in the comb (as hived in trees).</p>
+      <p class="body-text"><strong>KJV Usage:</strong> forest (37x), wood (19x), forests (1x), honeycomb (1x). <strong>Total Occurrences:</strong> 58 times in 58 verses.</p>
+      <p class="body-text"><strong>Thicket</strong> refers to brush, briers, and thorns - uncultivated land. The imagery carries profound spiritual significance throughout Scripture. A thicket represents land that has not been tended, ground overrun by wild growth. Applied to the human heart, it speaks of a soul neglected, unworked, and overgrown with the sinful tendencies of the natural man.</p>
+
+      <h3 class="subsection-header">Key Hebrew Verbs Related to Heart-Keeping</h3>
+      <p class="body-text"><strong>H5647 - 'abad (aw-bad'):</strong> A primitive root meaning to work, serve, till, dress. This is the word used in Genesis 2:15 when God placed Adam in Eden "to dress it and to keep it." It speaks of active labor, cultivation, and diligent service.</p>
+      <p class="body-text"><strong>H8104 - shamar:</strong> Properly to hedge about (as with thorns), to guard, protect, attend to, observe, preserve. This word pictures the watchful care needed to keep the heart-garden safe - building a protective hedge and standing guard.</p>
+    </div>
+
+    <!-- SECTION II -->
+    <div class="section" id="sec2">
+      <h2 class="section-header">II. The Heart as a Garden: Eden's Commission</h2>
+      <p class="body-text">God created the human heart as a garden - a place designed for beauty, fruitfulness, and fellowship with the Creator. The commission given to Adam in Eden is the same commission given to every soul: to dress (cultivate) and to keep (guard) the garden of the heart.</p>
+
+      <div class="scripture-block">
+        <div class="scripture-ref">Genesis 2:15 KJV</div>
+        <div class="scripture-text">And the Lord God took the man, and put him into the garden of Eden to dress it and to keep it.</div>
+      </div>
+      <div class="scripture-block">
+        <div class="scripture-ref">Matthew 15:13 KJV</div>
+        <div class="scripture-text">But he answered and said, Every plant, which my heavenly Father hath not planted, shall be rooted up.</div>
+      </div>
+
+      <p class="body-text">Just as Eden required tending, so the heart requires constant spiritual cultivation. Every plant not of God's planting must be uprooted. This is not a one-time event but a daily, ongoing work of cooperation between the soul and the Holy Spirit.</p>
+
+      <div class="egw-block">
+        <div class="egw-text">The garden of the heart must be cultivated. The soil must be broken up by deep repentance for sin. Poisonous, Satanic plants must be uprooted. The soil once overgrown by thorns can be reclaimed only by diligent labor. So the evil tendencies of the natural heart can be overcome only by earnest effort in the name and strength of Jesus.</div>
+        <div class="egw-ref">- CSA 23.5</div>
+      </div>
+
+      <h3 class="subsection-header">Scriptures on Keeping and Guarding</h3>
+      <div class="scripture-block">
+        <div class="scripture-ref">Psalm 119:4-5 KJV</div>
+        <div class="scripture-text">Thou hast commanded us to keep thy precepts diligently. O that my ways were directed to keep thy statutes!</div>
+      </div>
+      <div class="scripture-block">
+        <div class="scripture-ref">Psalm 91:11 KJV</div>
+        <div class="scripture-text">For he shall give his angels charge over thee, to keep thee in all thy ways.</div>
+      </div>
+      <div class="scripture-block">
+        <div class="scripture-ref">Psalm 121:5 KJV</div>
+        <div class="scripture-text">The LORD is thy keeper: the LORD is thy shade upon thy right hand.</div>
+      </div>
+      <div class="scripture-block">
+        <div class="scripture-ref">Proverbs 3:23 KJV</div>
+        <div class="scripture-text">Then shalt thou walk in thy way safely, and thy foot shall not stumble.</div>
+      </div>
+      <div class="scripture-block">
+        <div class="scripture-ref">Psalm 37:24 KJV</div>
+        <div class="scripture-text">Though he fall, he shall not be utterly cast down: for the LORD upholdeth him with his hand.</div>
+      </div>
+    </div>
+
+    <!-- SECTION III -->
+    <div class="section" id="sec3">
+      <h2 class="section-header">III. The Thicket of Sin: Thorns, Briers, and the Uncultivated Heart</h2>
+      <p class="body-text">When the heart is left untended - when spiritual disciplines are neglected and the Holy Spirit is not invited to cultivate the soul - the result is a spiritual thicket. Thorns, briers, and weeds represent sinful habits, worldly attachments, and evil tendencies that overrun the heart.</p>
+
+      <div class="scripture-block">
+        <div class="scripture-ref">Proverbs 24:30-31 KJV</div>
+        <div class="scripture-text">I went by the field of the slothful, and by the vineyard of the man void of understanding; And, lo, it was all grown over with thorns, and nettles had covered the face thereof, and the stone wall thereof was broken down.</div>
+      </div>
+      <div class="scripture-block">
+        <div class="scripture-ref">Proverbs 22:5 KJV</div>
+        <div class="scripture-text">Thorns and snares are in the way of the froward: he that doth keep his soul shall be far from them.</div>
+      </div>
+      <div class="scripture-block">
+        <div class="scripture-ref">Isaiah 5:1-7 KJV (selected)</div>
+        <div class="scripture-text">My wellbeloved hath a vineyard in a very fruitful hill: And he fenced it, and gathered out the stones thereof, and planted it with the choicest vine... and he looked that it should bring forth grapes, and it brought forth wild grapes... I will lay it waste: it shall not be pruned, nor digged; but there shall come up briers and thorns... For the vineyard of the LORD of hosts is the house of Israel.</div>
+      </div>
+      <div class="scripture-block">
+        <div class="scripture-ref">Hebrews 6:7-8 KJV</div>
+        <div class="scripture-text">For the earth which drinketh in the rain that cometh oft upon it, and bringeth forth herbs meet for them by whom it is dressed, receiveth blessing from God: But that which beareth thorns and briers is rejected, and is nigh unto cursing; whose end is to be burned.</div>
+      </div>
+
+      <div class="egw-block">
+        <div class="egw-text">None should look with indifference upon this important matter. We must not leave our character to be formed by circumstances. The farmer who through indolence or neglect leaves his field uncultivated, reaps a harvest of briars and thorns. So the youth who slothfully neglects the cultivation of mind and heart, will possess a deformed, unlovely character.</div>
+        <div class="egw-ref">- ST August 23, 1883, par. 4-5</div>
+      </div>
+      <div class="egw-block">
+        <div class="egw-text">Leave a field uncultivated, and it will grow up to thorns and briers. You will never see a lovely flower or a choice shrub peering above the unsightly, poisonous weeds. The worthless bramble will grow luxuriantly without thought or care, while plants that are valued for use or beauty require thorough culture. Thus it is with our youth.</div>
+        <div class="egw-ref">- AH 468.4</div>
+      </div>
+      <div class="egw-block">
+        <div class="egw-text">A field left to itself produces only thorns and briers. He who would secure a harvest for usefulness or beauty must first prepare the soil and sow the seed, then dig about the young shoots, removing the weeds and softening the earth, and the precious plants will flourish and richly repay his care and labor.</div>
+        <div class="egw-ref">- CG 169.1</div>
+      </div>
+    </div>
+
+    <!-- SECTION IV -->
+    <div class="section" id="sec4">
+      <h2 class="section-header">IV. The Ram in the Thicket: Christ Our Substitute</h2>
+      <p class="body-text">One of the most powerful appearances of the thicket in Scripture is in Genesis 22, where Abraham finds a ram caught in a thicket - a divinely provided substitute for Isaac. This ram, entangled in the thorns, is a striking type of Christ, who would enter into the thorny thicket of our sin and become our sacrifice.</p>
+
+      <div class="scripture-block">
+        <div class="scripture-ref">Genesis 22:13 KJV</div>
+        <div class="scripture-text">And Abraham lifted up his eyes, and looked, and behold behind him a ram caught in a thicket by his horns: and Abraham went and took the ram, and offered him up for a burnt offering in the stead of his son.</div>
+      </div>
+
+      <p class="body-text">The ram caught by its horns in the thicket foreshadows Christ:</p>
+      <ul class="bullet-list">
+        <li><strong>Divinely provided:</strong> God Himself supplied the sacrifice, just as He gave His only Son (John 3:16).</li>
+        <li><strong>Caught in thorns:</strong> Christ entered our world of sin - the thorny thicket of human rebellion - and was entangled by our transgressions, not His own.</li>
+        <li><strong>Offered as a substitute:</strong> The ram died "in the stead of" Isaac, just as Christ died in our stead (Isaiah 53:5-6).</li>
+        <li><strong>Horns caught:</strong> The horns, symbols of power and authority, were ensnared - the Mighty God willingly submitted to the thorns of our curse.</li>
+      </ul>
+
+      <div class="scripture-block">
+        <div class="scripture-ref">Micah 7:4 KJV</div>
+        <div class="scripture-text">The best of them is as a brier: the most upright is sharper than a thorn hedge: the day of thy watchmen and thy visitation cometh; now shall be their perplexity.</div>
+      </div>
+    </div>
+
+    <!-- SECTION V -->
+    <div class="section" id="sec5">
+      <h2 class="section-header">V. The Lion in the Thicket: Warning and Judgment</h2>
+      <p class="body-text">The thicket also appears as the lair from which judgment emerges. Jeremiah uses the image of a lion rising from its thicket to warn of coming destruction upon an unrepentant people.</p>
+
+      <div class="scripture-block">
+        <div class="scripture-ref">Jeremiah 4:7-8 KJV</div>
+        <div class="scripture-text">The lion is come up from his thicket, and the destroyer of the Gentiles is on his way; he is gone forth from his place to make thy land desolate; and thy cities shall be laid waste, without an inhabitant. For this gird you with sackcloth, lament and howl: for the fierce anger of the LORD is not turned back from us.</div>
+      </div>
+      <div class="scripture-block">
+        <div class="scripture-ref">Jeremiah 4:14 KJV</div>
+        <div class="scripture-text">O Jerusalem, wash thine heart from wickedness, that thou mayest be saved. How long shall thy vain thoughts lodge within thee?</div>
+      </div>
+
+      <p class="body-text">Even in the context of judgment, God gives an appeal to the heart: "Wash thine heart from wickedness." The lion emerges from the thicket because the heart-garden has been left uncultivated and overrun. Yet the remedy is always available - cleansing, repentance, and turning to God.</p>
+
+      <div class="scripture-block">
+        <div class="scripture-ref">Jeremiah 4:29-31 KJV</div>
+        <div class="scripture-text">The whole city shall flee for the noise of the horsemen and bowmen; they shall go into thickets, and climb up upon the rocks: every city shall be forsaken, and not a man dwell therein.</div>
+      </div>
+      <div class="scripture-block">
+        <div class="scripture-ref">1 Samuel 13:6 KJV</div>
+        <div class="scripture-text">When the men of Israel saw that they were in a strait, (for the people were distressed,) then the people did hide themselves in caves, and in thickets, and in rocks, and in high places, and in pits.</div>
+      </div>
+
+      <p class="body-text">In times of judgment, people flee into the thickets for hiding. How tragic that the very place of spiritual neglect - the uncultivated wild - becomes the hiding place of the fearful. Yet God calls us out of the thicket and into His cultivated garden.</p>
+    </div>
+
+    <!-- SECTION VI -->
+    <div class="section" id="sec6">
+      <h2 class="section-header">VI. God in the Thicket: The Burning Bush and Divine Presence</h2>
+      <p class="body-text">In one of Scripture's most remarkable theophanies, God appears to Moses in a bush - a thorny, wild plant of the wilderness. The God of heaven chose to reveal Himself not in a palace or temple, but in the midst of a bush that burned yet was not consumed.</p>
+
+      <div class="scripture-block">
+        <div class="scripture-ref">Exodus 3:2-4 KJV</div>
+        <div class="scripture-text">And the angel of the Lord appeared unto him in a flame of fire out of the midst of a bush: and he looked, and, behold, the bush burned with fire, and the bush was not consumed. And Moses said, I will now turn aside, and see this great sight, why the bush is not burnt. And when the Lord saw that he turned aside to see, God called unto him out of the midst of the bush, and said, Moses, Moses. And he said, Here am I.</div>
+      </div>
+      <div class="scripture-block">
+        <div class="scripture-ref">Exodus 19:9 KJV</div>
+        <div class="scripture-text">And the LORD said unto Moses, Lo, I come unto thee in a thick cloud, that the people may hear when I speak with thee, and believe thee for ever.</div>
+      </div>
+
+      <p class="body-text">God meets us where we are - even in the thorny wilderness of our condition. The bush burned but was not consumed: divine fire purifies without destroying. This is the hope for every heart overrun by thorns. God can enter the thicket of our lives, set fire to the dross, and yet preserve the soul. He calls us by name out of the midst of our tangled condition.</p>
+
+      <div class="scripture-block">
+        <div class="scripture-ref">Psalms 74:12 KJV</div>
+        <div class="scripture-text">For God is my King of old, working salvation in the midst of the earth.</div>
+      </div>
+    </div>
+
+    <!-- SECTION VII -->
+    <div class="section" id="sec7">
+      <h2 class="section-header">VII. The Shepherd in the Thicket: Christ Seeks the Lost</h2>
+      <p class="body-text">Perhaps the most tender image of the thicket is found in the Spirit of Prophecy, where the Good Shepherd pursues the lost sheep into the thicket to rescue it. Here the thicket represents the entanglement of sin from which only Christ can free us.</p>
+
+      <div class="egw-block">
+        <div class="egw-text">Often when the bewildered sheep hears the shepherd's call, it flees from the one who is trying to effect its rescue. But the true shepherd wearies not; with assuring words he pursues the wandering one, and when at last he comes upon it in a thicket or a treacherous swamp, he does not beat it as it frantically struggles to get free, but with careful hand he parts the briers or pulls it from the slough; with tender caress he calms its fears. He encircles the trembling, exhausted creature in his strong arms, he lays it upon his shoulder, and with gratitude that his search has not been in vain, he bears the wanderer back to the fold.</div>
+        <div class="egw-ref">- GCB December 1, 1895, par. 10</div>
+      </div>
+      <div class="egw-block">
+        <div class="egw-text">Here is the divine guarantee that not even one of the straying sheep and lambs of God's fold is overlooked, and not one is left unsuccored. Every one that will submit to be ransomed, Jesus will rescue from the pit of corruption, and from the briers of sin.</div>
+        <div class="egw-ref">- GCB December 1, 1895, par. 11</div>
+      </div>
+
+      <div class="scripture-block">
+        <div class="scripture-ref">1 Peter 2:24-25 KJV</div>
+        <div class="scripture-text">Who his own self bare our sins in his own body on the tree, that we, being dead to sins, should live unto righteousness: by whose stripes ye were healed. For ye were as sheep going astray; but are now returned unto the Shepherd and Bishop of your souls.</div>
+      </div>
+      <div class="scripture-block">
+        <div class="scripture-ref">Hosea 2:5-6 KJV</div>
+        <div class="scripture-text">For their mother hath played the harlot... Therefore, behold, I will hedge up thy way with thorns, and make a wall, that she shall not find her paths.</div>
+      </div>
+
+      <p class="body-text">Even God's use of thorns can be redemptive. In Hosea, God hedges the wayward with thorns - not to harm, but to redirect. Sometimes the painful barriers in our path are the mercy of a Shepherd who will not let His sheep wander to destruction.</p>
+    </div>
+
+    <!-- SECTION VIII -->
+    <div class="section" id="sec8">
+      <h2 class="section-header">VIII. Breaking Up Fallow Ground: The Work of Heart Cultivation</h2>
+      <p class="body-text">God's appeal through the prophets is clear: the fallow ground of the heart must be broken up. Fallow ground is soil that has been left unplowed, uncultivated - it has become hard and overrun. The call is to active, intentional spiritual labor in cooperation with divine grace.</p>
+
+      <div class="scripture-block">
+        <div class="scripture-ref">Jeremiah 4:3 KJV</div>
+        <div class="scripture-text">For thus saith the LORD to the men of Judah and Jerusalem, Break up your fallow ground, and sow not among thorns.</div>
+      </div>
+      <div class="scripture-block">
+        <div class="scripture-ref">Hosea 10:12 KJV</div>
+        <div class="scripture-text">Sow to yourselves in righteousness, reap in mercy; break up your fallow ground: for it is time to seek the LORD, till he come and rain righteousness upon you.</div>
+      </div>
+
+      <div class="egw-block">
+        <div class="egw-text">Grace can thrive only in the heart that is being constantly prepared for the precious seeds of truth. The thorns of sin will grow in any soil; they need no cultivation; but grace must be carefully cultivated. The briers and thorns are always ready to spring up, and the work of purification must advance continually. If the heart is not kept under the control of God, if the Holy Spirit does not work unceasingly to refine and ennoble the character, the old habits will reveal themselves in the life.</div>
+        <div class="egw-ref">- CSA 21.5</div>
+      </div>
+      <div class="egw-block">
+        <div class="egw-text">A noble character must be formed, must be built up by your own patient, painstaking effort, while you rely in faith upon the merits of Christ your Saviour.</div>
+        <div class="egw-ref">- ST August 23, 1883, par. 4</div>
+      </div>
+      <div class="egw-block">
+        <div class="egw-text">The mind of a man or a woman does not come down in a moment from purity and holiness to depravity, corruption, and crime. It takes time to transform the human to the divine, or to degrade those formed in the image of God to the brutal or the satanic. By beholding we become changed.</div>
+        <div class="egw-ref">- AG 224.2</div>
+      </div>
+      <div class="egw-block">
+        <div class="egw-text">Character does not come by chance. It is not determined by one outburst of temper, one step in the wrong direction. It is the repetition of the act that causes it to become habit, and molds the character either for good or for evil. Right characters can be formed only by persevering, untiring effort, by improving every entrusted talent and capability to the glory of God.</div>
+        <div class="egw-ref">- AG 224.3</div>
+      </div>
+    </div>
+
+    <!-- SECTION IX -->
+    <div class="section" id="sec9">
+      <h2 class="section-header">IX. The Parable of the Sower: Thorns That Choke the Word</h2>
+      <p class="body-text">Jesus Himself used the imagery of thorns in His parable of the sower to describe the heart that receives the Word but allows worldly concerns to strangle its growth.</p>
+
+      <div class="scripture-block">
+        <div class="scripture-ref">Matthew 13:7 KJV</div>
+        <div class="scripture-text">And some fell among thorns; and the thorns sprung up, and choked them.</div>
+      </div>
+      <div class="scripture-block">
+        <div class="scripture-ref">Matthew 13:22-23 KJV</div>
+        <div class="scripture-text">He also that received seed among the thorns is he that heareth the word; and the care of this world, and the deceitfulness of riches, choke the word, and he becometh unfruitful. But he that received seed into the good ground is he that heareth the word, and understandeth it; which also beareth fruit, and bringeth forth, some an hundredfold, some sixty, some thirty.</div>
+      </div>
+      <div class="scripture-block">
+        <div class="scripture-ref">Luke 6:44 KJV</div>
+        <div class="scripture-text">For every tree is known by his own fruit. For of thorns men do not gather figs, nor of a bramble bush gather they grapes.</div>
+      </div>
+
+      <div class="egw-block">
+        <div class="egw-text">The gospel seed often falls among thorns and noxious weeds; and if there is not a moral transformation in the human heart, if old habits and practices and the former life of sin are not left behind, if the attributes of Satan are not expelled from the soul, the wheat crop will be choked. The thorns will come to be the crop, and will kill out the wheat.</div>
+        <div class="egw-ref">- CSA 21.2</div>
+      </div>
+      <div class="egw-block">
+        <div class="egw-text">Christ specified the things that are dangerous to the soul: the cares of this world, the deceitfulness of riches, and the lusts of other things. No class is free from the temptation to worldly care. To the poor, toil and deprivation and the fear of want bring perplexities and burdens. To the rich come fear of loss and a multitude of anxious cares. They do not trust to His constant care. Christ cannot carry their burden, because they do not cast it upon Him.</div>
+        <div class="egw-ref">- CSA 21.7</div>
+      </div>
+    </div>
+
+    <!-- SECTION X -->
+    <div class="section" id="sec10">
+      <h2 class="section-header">X. The Crown of Thorns: Christ Bears Our Curse</h2>
+      <p class="body-text">The thorns that entered the world through the curse of sin (Genesis 3:18) were pressed into the brow of the Saviour. In wearing the crown of thorns, Christ bore the very symbol of the curse upon His own head. He entered fully into the thicket of our sin and took its piercing wounds upon Himself.</p>
+
+      <div class="scripture-block">
+        <div class="scripture-ref">John 19:2-5 KJV</div>
+        <div class="scripture-text">And the soldiers platted a crown of thorns, and put it on his head, and they put on him a purple robe, And said, Hail, King of the Jews! and they smote him with their hands. Pilate therefore went forth again, and saith unto them, Behold, I bring him forth to you, that ye may know that I find no fault in him. Then came Jesus forth, wearing the crown of thorns, and the purple robe. And Pilate saith unto them, Behold the man!</div>
+      </div>
+      <div class="scripture-block">
+        <div class="scripture-ref">Isaiah 59:12 KJV</div>
+        <div class="scripture-text">For our transgressions are multiplied before thee, and our sins testify against us: for our transgressions are with us; and as for our iniquities, we know them.</div>
+      </div>
+      <div class="scripture-block">
+        <div class="scripture-ref">1 Peter 2:24 KJV</div>
+        <div class="scripture-text">Who his own self bare our sins in his own body on the tree, that we, being dead to sins, should live unto righteousness: by whose stripes ye were healed.</div>
+      </div>
+
+      <p class="body-text">The connection is profound: the thorns of Genesis 3 become the crown of John 19. The ram caught in the thicket of Genesis 22 foreshadows the Lamb of God crowned with thorns. Christ entered the tangled thicket of humanity's sin, bore the curse in His own body, and opened the way for the thorny heart to become a fruitful garden once more.</p>
+    </div>
+
+    <!-- SECTION XI -->
+    <div class="section" id="sec11">
+      <h2 class="section-header">XI. The Holy Spirit: Power to Transform the Thicket into a Garden</h2>
+      <p class="body-text">The work of clearing the thicket of the heart is not accomplished by human effort alone. It is the Holy Spirit who provides the power for transformation. Without the Spirit, the thorns will always grow back. With the Spirit, the wilderness becomes a fruitful field.</p>
+
+      <div class="scripture-block">
+        <div class="scripture-ref">Isaiah 32:13-17 KJV</div>
+        <div class="scripture-text">Upon the land of my people shall come up thorns and briers; yea, upon all the houses of joy in the joyous city... Until the spirit be poured upon us from on high, and the wilderness be a fruitful field, and the fruitful field be counted for a forest. Then judgment shall dwell in the wilderness, and righteousness remain in the fruitful field. And the work of righteousness shall be peace; and the effect of righteousness quietness and assurance for ever.</div>
+      </div>
+      <div class="scripture-block">
+        <div class="scripture-ref">Isaiah 27:4-6 KJV</div>
+        <div class="scripture-text">Fury is not in me: who would set the briers and thorns against me in battle? I would go through them, I would burn them together. Or let him take hold of my strength, that he may make peace with me; and he shall make peace with me. He shall cause them that come of Jacob to take root: Israel shall blossom and bud, and fill the face of the world with fruit.</div>
+      </div>
+
+      <div class="egw-block">
+        <div class="egw-text">The Spirit came upon the waiting, praying disciples with a fullness that reached every heart. The Infinite One revealed Himself in power to His church. It was as if for ages this influence had been held in restraint, and now Heaven rejoiced in being able to pour out upon the church the riches of the Spirit's grace.</div>
+        <div class="egw-ref">- Pr 118.2 (Acts of the Apostles, 38)</div>
+      </div>
+      <div class="egw-block">
+        <div class="egw-text">We may talk of the blessings of the Holy Spirit, but unless we prepare ourselves for its reception, of what avail are our works? Are we striving with all our power to attain to the stature of men and women in Christ? Are we seeking for His fullness, ever pressing toward the mark set before us - the perfection of His character? When the Lord's people reach this mark, they will be sealed in their foreheads. Filled with the Spirit, they will be complete in Christ, and the recording angel will declare, "It is finished."</div>
+        <div class="egw-ref">- 6BC 1118.1 (Review and Herald, June 10, 1902)</div>
+      </div>
+    </div>
+
+    <!-- SECTION XII -->
+    <div class="section" id="sec12">
+      <h2 class="section-header">XII. From Thicket to Fruitful Field: The Promise of Restoration</h2>
+      <p class="body-text">God's ultimate purpose is not to leave us in the thicket but to transform the thorny ground into a flourishing garden. The fire of God burns the thorns but does not consume the soul that surrenders to Him. The promise is clear: where thorns once grew, fruit will abound.</p>
+
+      <div class="scripture-block">
+        <div class="scripture-ref">Isaiah 9:18-19 KJV</div>
+        <div class="scripture-text">For wickedness burneth as the fire: it shall devour the briers and thorns, and shall kindle in the thickets of the forest, and they shall mount up like the lifting up of smoke. Through the wrath of the LORD of hosts is the land darkened, and the people shall be as the fuel of the fire.</div>
+      </div>
+      <div class="scripture-block">
+        <div class="scripture-ref">Isaiah 10:33-34 KJV</div>
+        <div class="scripture-text">Behold, the Lord, the LORD of hosts, shall lop the bough with terror: and the high ones of stature shall be hewn down, and the haughty shall be humbled. And he shall cut down the thickets of the forest with iron, and Lebanon shall fall by a mighty one.</div>
+      </div>
+      <div class="scripture-block">
+        <div class="scripture-ref">Isaiah 9:6 KJV</div>
+        <div class="scripture-text">For unto us a child is born, unto us a son is given: and the government shall be upon his shoulder: and his name shall be called Wonderful, Counsellor, The mighty God, The everlasting Father, The Prince of Peace.</div>
+      </div>
+      <div class="scripture-block">
+        <div class="scripture-ref">Nahum 1:10 KJV</div>
+        <div class="scripture-text">For while they be folden together as thorns, and while they are drunken as drunkards, they shall be devoured as stubble fully dry.</div>
+      </div>
+
+      <p class="body-text">The contrast is striking: wickedness burns like fire in the thickets, but the Prince of Peace comes to establish a government of righteousness. God cuts down the thickets of pride and rebellion so that His people may take root, blossom, and fill the world with fruit (Isaiah 27:6).</p>
+
+      <div class="egw-block">
+        <div class="egw-text">All along the pathway of life God places these fair flowers of promise, to brighten our journey. But many refuse to gather them, choosing instead the thorns and thistles. At every step they weep and mourn, when they might rejoice in the Lord.</div>
+        <div class="egw-ref">- ST August 22, 1906, par. 9</div>
+      </div>
+    </div>
+
+    <!-- SECTION XIII -->
+    <div class="section" id="sec13">
+      <h2 class="section-header">XIII. Summary and Application</h2>
+      <p class="body-text">This study traces the imagery of the thicket and thorns through Scripture and the Spirit of Prophecy, revealing a unified theme: the human heart is a garden that must be cultivated, and Christ is the One who enters the thicket to save, restore, and transform.</p>
+
+      <h3 class="subsection-header">The Thicket in Summary</h3>
+      <table class="summary-table">
+        <thead>
+          <tr><th>Image</th><th>Meaning</th><th>Key Scripture</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>The Garden of Eden</td><td>God designed the heart for fruitful cultivation</td><td>Genesis 2:15</td></tr>
+          <tr><td>Thorns and Briers</td><td>Sin and neglect overrun the uncultivated heart</td><td>Proverbs 24:30-31</td></tr>
+          <tr><td>The Ram in the Thicket</td><td>Christ, our divinely provided Substitute</td><td>Genesis 22:13</td></tr>
+          <tr><td>The Lion in the Thicket</td><td>Judgment upon the unrepentant</td><td>Jeremiah 4:7</td></tr>
+          <tr><td>God in the Bush</td><td>God meets us in our thorny condition</td><td>Exodus 3:2-4</td></tr>
+          <tr><td>The Shepherd in the Thicket</td><td>Christ seeks and rescues the lost</td><td>1 Peter 2:25</td></tr>
+          <tr><td>Fallow Ground</td><td>The call to break up and cultivate the heart</td><td>Hosea 10:12</td></tr>
+          <tr><td>Thorns Choking the Word</td><td>Worldly cares strangling spiritual growth</td><td>Matthew 13:22</td></tr>
+          <tr><td>Crown of Thorns</td><td>Christ bore the curse of sin for us</td><td>John 19:2-5</td></tr>
+          <tr><td>Spirit Poured Out</td><td>The Holy Spirit transforms thicket to garden</td><td>Isaiah 32:15-17</td></tr>
+          <tr><td>Fruitful Field</td><td>God's promise of full restoration</td><td>Isaiah 27:6</td></tr>
+        </tbody>
+      </table>
+
+      <h3 class="subsection-header">Points of Application</h3>
+      <ul class="bullet-list">
+        <li>The heart is a garden - we are called to cultivate it daily through prayer, study, and surrender.</li>
+        <li>Neglect produces thorns - sin does not require effort; holiness does.</li>
+        <li>Christ entered our thicket - as the Ram, He became our Substitute; as the Shepherd, He seeks us in our entanglement.</li>
+        <li>The crown of thorns connects to the curse of Genesis 3 - Christ bore the full weight of sin's consequences.</li>
+        <li>The Holy Spirit is the agent of transformation - only by the Spirit's power can the thicket become a fruitful field.</li>
+        <li>Break up fallow ground now - it is time to seek the LORD (Hosea 10:12).</li>
+        <li>By beholding we become changed - guard what you allow into the heart-garden.</li>
+        <li>Character is formed by repeated choices - persevering effort in cooperation with grace.</li>
+      </ul>
+
+      <h3 class="subsection-header">Closing Prayer Thought</h3>
+      <div class="egw-block">
+        <div class="egw-text">The Lord bids us by His prophet, "Break up your fallow ground, and sow not among thorns." "Sow to yourselves in righteousness; reap in mercy." This work He desires to accomplish for us, and He asks us to co-operate with Him.</div>
+        <div class="egw-ref">- CSA 23.5</div>
+      </div>
+      <div class="scripture-block">
+        <div class="scripture-ref">Isaiah 32:17 KJV</div>
+        <div class="scripture-text">And the work of righteousness shall be peace; and the effect of righteousness quietness and assurance for ever.</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// Progress bar
+window.addEventListener('scroll', () => {
+  const h = document.documentElement;
+  const pct = (h.scrollTop / (h.scrollHeight - h.clientHeight)) * 100;
+  document.getElementById('progressFill').style.width = pct + '%';
+});
+
+// Active sidebar link
+const sections = document.querySelectorAll('.section');
+const navLinks = document.querySelectorAll('.sidebar a');
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      navLinks.forEach(l => l.classList.remove('active'));
+      const active = document.querySelector(`.sidebar a[data-section="${entry.target.id}"]`);
+      if (active) active.classList.add('active');
+    }
+  });
+}, { rootMargin: '-80px 0px -60% 0px', threshold: 0 });
+sections.forEach(s => observer.observe(s));
+
+// Toggle sidebar
+function toggleSidebar() {
+  const sb = document.getElementById('sidebar');
+  const main = document.getElementById('mainContent');
+  if (window.innerWidth <= 768) {
+    sb.classList.toggle('mobile-open');
+  } else {
+    sb.classList.toggle('hidden');
+    main.classList.toggle('full');
+  }
+}
+
+// Search
+function toggleSearch() {
+  const overlay = document.getElementById('searchOverlay');
+  overlay.classList.toggle('active');
+  if (overlay.classList.contains('active')) {
+    document.getElementById('searchInput').focus();
+  }
+}
+
+function doSearch(query) {
+  const results = document.getElementById('searchResults');
+  results.innerHTML = '';
+  if (query.length < 2) return;
+
+  const blocks = document.querySelectorAll('.scripture-block, .egw-block, .body-text');
+  const q = query.toLowerCase();
+  let count = 0;
+
+  blocks.forEach(block => {
+    if (count >= 15) return;
+    const text = block.textContent.toLowerCase();
+    if (text.includes(q)) {
+      count++;
+      const section = block.closest('.section');
+      const sectionTitle = section ? section.querySelector('.section-header').textContent : '';
+      const snippet = block.textContent.substring(0, 120) + '...';
+
+      const div = document.createElement('div');
+      div.className = 'result';
+      div.innerHTML = `<strong>${sectionTitle}</strong><br><small>${snippet}</small>`;
+      div.onclick = () => {
+        block.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        block.style.transition = 'background 0.3s';
+        block.style.background = '#fff3cd';
+        setTimeout(() => { block.style.background = ''; }, 2000);
+        toggleSearch();
+      };
+      results.appendChild(div);
+    }
+  });
+
+  if (count === 0) {
+    results.innerHTML = '<div class="result" style="color:#999;">No results found.</div>';
+  }
+}
+
+// Keyboard shortcut
+document.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key === 'f') {
+    // Let browser handle native search, but also open ours
+  }
+  if (e.key === 'Escape') {
+    document.getElementById('searchOverlay').classList.remove('active');
+  }
+});
+
+// Smooth scroll for nav links
+navLinks.forEach(link => {
+  link.addEventListener('click', e => {
+    if (window.innerWidth <= 768) {
+      document.getElementById('sidebar').classList.remove('mobile-open');
+    }
+  });
+});
+</script>
+
+</body>
+</html>
